@@ -8,11 +8,19 @@ function save(){try{localStorage.takokoMap3=JSON.stringify({x:me.x,y:me.y,t:play
 function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;X.setTransform(d,0,0,d,0,0);S=Math.min(H/690,W/430)}
 // 指を動かした分だけ、たこ焼きが動く
 let SND=null,AC=null
-let tried=0
-function wake(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();SND=makeSound(AC,AC.destination)}if(AC.state!=='running')AC.resume()}catch(e){}}
+let tried=0,mute=false,sil=null;try{mute=localStorage.takokoSound==='off'}catch(e){}
+// iPhoneの消音スイッチが入っていても鳴らす。新しい機種は設定で、古い機種は無音の曲を流しておく方法で
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)
+function session(){try{if(navigator.audioSession)navigator.audioSession.type=mute?'auto':'playback';else if(IOS){if(!sil){const n=8000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<4;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);sil=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));sil.loop=true;sil.setAttribute('playsinline','')}
+ if(mute||document.hidden)sil.pause();else if(sil.paused)sil.play().catch(()=>{})}}catch(e){}}
+function wake(){if(mute)return;try{session();if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();SND=makeSound(AC,AC.destination)}if(AC.state!=='running')AC.resume()?.catch?.(()=>{})}catch(e){}}
 // 指を離した時に音を起こす。端末に止められたまま戻らなければ、音の出口を作り直す
-function revive(){if(AC&&AC.state==='running'){tried=0;return}const n=performance.now();if(AC&&tried&&n-tried>500){tried=0;const o=AC;AC=SND=null;try{o.close()}catch(e){}}else if(!tried)tried=n;wake()}
+function revive(){if(mute)return;if(AC&&AC.state==='running'){tried=0;session();return}const n=performance.now();if(AC&&tried&&n-tried>500){tried=0;const o=AC;AC=SND=null;try{o.close()}catch(e){}}else if(!tried)tried=n;wake()}
 addEventListener('pointerdown',wake,{passive:true});for(const k of ['pointerup','touchend','click'])addEventListener(k,revive,{passive:true})
+const label=()=>$('snd').textContent=mute?'音オフ':'音オン';label()
+// 音のボタン。オンにした時は、壺の「ゴトッ」を鳴らして知らせる
+$('snd').onclick=()=>{mute=!mute;try{localStorage.takokoSound=mute?'off':'on'}catch(e){}label();if(mute){session();AC&&AC.suspend()}else{wake();const go=(n=0)=>{if(mute)return;if(AC&&AC.state==='running')SND.land(AC.currentTime+.03,1);else if(n<20)setTimeout(go,50,n+1)};go()}}
+document.addEventListener('visibilitychange',()=>{if(!AC||mute)return;if(document.hidden){AC.suspend();session()}else wake()})
 cv.onpointerdown=e=>{grab=[e.clientX,e.clientY,e.pointerId];try{cv.setPointerCapture(e.pointerId)}catch(q){}$('hint').classList.add('off')}
 cv.onpointermove=e=>{if(!grab){if(e.pointerType==='mouse'&&!e.buttons)return;grab=[e.clientX,e.clientY,e.pointerId]}if(e.pointerId!==grab[2])return;const g=1.15/S;me.tx+=(e.clientX-grab[0])*g;me.ty-=(e.clientY-grab[1])*g;grab[0]=e.clientX;grab[1]=e.clientY;clampT(me)}
 cv.onpointerup=cv.onpointercancel=e=>{if(grab&&e.pointerId===grab[2])grab=null}
