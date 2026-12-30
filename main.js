@@ -8,8 +8,11 @@ function save(){try{localStorage.takokoMap3=JSON.stringify({x:me.x,y:me.y,t:play
 function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;X.setTransform(d,0,0,d,0,0);S=Math.min(H/690,W/430)}
 // 指を動かした分だけ、たこ焼きが動く
 let SND=null,AC=null
+let tried=0
 function wake(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();SND=makeSound(AC,AC.destination)}if(AC.state!=='running')AC.resume()}catch(e){}}
-for(const k of ['pointerdown','pointerup','touchend','click'])addEventListener(k,wake,{passive:true})
+// 指を離した時に音を起こす。端末に止められたまま戻らなければ、音の出口を作り直す
+function revive(){if(AC&&AC.state==='running'){tried=0;return}const n=performance.now();if(AC&&tried&&n-tried>500){tried=0;const o=AC;AC=SND=null;try{o.close()}catch(e){}}else if(!tried)tried=n;wake()}
+addEventListener('pointerdown',wake,{passive:true});for(const k of ['pointerup','touchend','click'])addEventListener(k,revive,{passive:true})
 cv.onpointerdown=e=>{grab=[e.clientX,e.clientY,e.pointerId];try{cv.setPointerCapture(e.pointerId)}catch(q){}$('hint').classList.add('off')}
 cv.onpointermove=e=>{if(!grab){if(e.pointerType==='mouse'&&!e.buttons)return;grab=[e.clientX,e.clientY,e.pointerId]}if(e.pointerId!==grab[2])return;const g=1.15/S;me.tx+=(e.clientX-grab[0])*g;me.ty-=(e.clientY-grab[1])*g;grab[0]=e.clientX;grab[1]=e.clientY;clampT(me)}
 cv.onpointerup=cv.onpointercancel=e=>{if(grab&&e.pointerId===grab[2])grab=null}
@@ -29,7 +32,7 @@ function tick(){
  if(me.ground&&!g0&&v0<-160){sqv+=cl(-v0/2600,0,.32)*14;if(v0<-520)shake=cl(-v0/1500,0,.7)}
  sqv+=(-sq*420-sqv*22)/60;sq=cl(sq+sqv/60,-.12,.16);swv+=((-me.vx*.00034-sway)*90-swv*9)/60;sway=cl(sway+swv/60,-.22,.22);shake*=.86
  cam.x+=(me.x+LOOK(me.x,me.y)+cl(me.vx*.1,-50,50)-cam.x)*.07;const look=me.y+70+cl(me.vy*.09,-120,30);cam.y+=(look-cam.y)*(me.vy<-500?.24:.1)
- if(!done&&me.ground&&me.x>GX+20&&me.y>TOP-12){done=1;SND&&SND.top(AC.currentTime+.1);const s=Math.floor(played);$('time').textContent=Math.floor(s/60)+'分'+s%60+'秒';setTimeout(()=>{if(done)$('top').classList.add('on')},900)}
+ if(!done&&me.ground&&me.x>GX+20&&me.y>TOP-12){done=1;SND&&SND.top(AC.currentTime+.1);const s=Math.floor(played);$('time').textContent=Math.floor(s/60)+'分'+s%60+'秒';setTimeout(()=>{if(done){$('top').classList.add('on');$('hint').classList.add('off')}},900)}
  if((saveT+=1)>90&&me.ground&&Math.hypot(me.vx,me.vy)<30){saveT=0;save()}
 }
 // 山肌は区画ごとに一度だけ描いて、使い回す
@@ -75,7 +78,7 @@ function draw(){
 }
 const ALL=[];for(let j=1;j>=-8;j--)for(let i=-1;i<=4;i++)ALL.push([i,j])
 Promise.all(NAMES.map(k=>new Promise((ok,no)=>{const m=I[k]=new Image;m.onload=()=>(m.decode?m.decode().catch(()=>{}):Promise.resolve()).then(ok);m.onerror=()=>no(k);m.src='img/'+k+'.webp'}))).then(async()=>{
- size();addEventListener('resize',size);addEventListener('pagehide',()=>me.ground&&save());load();
+ size();addEventListener('resize',size);addEventListener('pagehide',()=>me.ground&&save());load();if(document.fonts)document.fonts.load('40px "Reggae One"','登頂').catch(()=>{});
  const todo=ALL.filter(([i,j])=>solid(i,j)),n=todo.length;while(todo.length){const c=todo.shift();chunk(...c);if(todo.length%2===0){$('load').textContent='山をつくっています '+Math.round((n-todo.length)/n*100)+'%';await new Promise(r=>setTimeout(r))}}
  $('load').remove();window.ready=1
  let last=performance.now(),acc=0;const loop=n=>{requestAnimationFrame(loop);if(window.HAND)return;acc+=Math.min(.1,(n-last)/1000);last=n;while(acc>=1/60){tick();acc-=1/60}draw()};requestAnimationFrame(loop)
