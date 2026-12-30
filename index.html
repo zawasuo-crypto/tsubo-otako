@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>壺オタコ</title><meta name="description" content="壺に入ったタココが、たこ焼きの棒を岩に引っかけて山を登るゲーム。スマホのブラウザで遊べます。"><meta name="claude:search" content="壺に入ったタコのお嬢様が、大きなたこ焼きの棒を岩に引っかけて山を登るアクションゲーム。画面をなぞって棒を動かし、港町から渓谷、夕焼けの雲海、雪の山頂の鳥居を目指す。壺に入って登る登山ゲームのファンゲーム。">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1a2340;font-family:"Hiragino Maru Gothic ProN","Kosugi Maru","M PLUS Rounded 1c",system-ui,sans-serif;font-weight:700;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.t{text-shadow:0 0 3px #3a1d52,0 2px 0 #3a1d52,0 0 8px #3a1d5299}
+#hud{position:fixed;left:16px;top:calc(12px + env(safe-area-inset-top));pointer-events:none;line-height:1.15}#m{font-size:34px;font-variant-numeric:tabular-nums}#area{font-size:14px}
+#again{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));background:none;border:0;color:#fff;font:inherit;font-size:14px;padding:12px}
+#hint{position:fixed;left:0;right:0;bottom:calc(9% + env(safe-area-inset-bottom));text-align:center;font-size:18px;line-height:1.6;pointer-events:none;transition:opacity .5s}.off{opacity:0}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#1a2340}
+.box{position:fixed;inset:0;display:none;place-content:center;text-align:center;gap:16px;background:#1a0f2eb0;font-size:20px;line-height:1.6}.on{display:grid}.box b{font-size:40px}.box div{display:flex;gap:12px;justify-content:center}
+.box button{font:inherit;font-size:17px;padding:12px 24px;border-radius:14px;border:2px solid #f2bf58;background:#3a1d5e;color:#fff}
+</style></head><body>
+<canvas id="view"></canvas><div id="hud" class="t"><div id="m">0m</div><div id="area"></div></div><button id="again" class="t">はじめから</button>
+<div id="hint" class="t">画面をなぞると、たこ焼きが動く<br>岩に引っかけて、体を持ち上げよう</div>
+<div id="ask" class="box"><span>ふもとに戻って、はじめからやる？</span><div><button id="yes">はじめから</button><button id="no">つづける</button></div></div>
+<div id="top" class="box"><b>登頂！</b><span id="time"></span><div><button id="retry">もう一度登る</button></div></div>
+<div id="load">読み込み中</div>
+<script src="shapes.js"></script><script src="stage.js"></script><script src="phys.js"></script><script src="sound.js"></script><script src="rig.js"></script><script src="main.js"></script></body></html>
