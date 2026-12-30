@@ -1,7 +1,6 @@
 const $=s=>document.getElementById(s),cv=$('view'),X=cv.getContext('2d'),I={},cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=x=>x*x*(3-2*x)
 let W,H,S,cam={x:0,y:0},me,T=0,sq=0,sqv=0,sway=0,swv=0,shake=0,done=0,played=0,saveT=0,head=0,peak=0,grab=null,auto=null
 const NAMES=[...PARTS,'start','goal',...[0,1,2,3].flatMap(i=>['sky'+i,'rock'+i]),...[0,1,2,3,4,5,6,7].map(i=>'edge'+i),...new Set([...OBJ,...MOV].map(o=>o[0]))]
-const meters=y=>Math.max(0,Math.round(y/TOP*2400))
 function fresh(){me=newBody(200,3);me.tx=70;me.ty=40;done=0;played=0;cam.x=me.x;cam.y=me.y}
 function load(){try{const s=JSON.parse(localStorage.takokoMap3||'0');if(s&&isFinite(s.x)&&isFinite(s.y)){me=newBody(s.x,s.y+1);played=s.t||0;cam.x=me.x;cam.y=me.y;return}}catch(e){}fresh()}
 function save(){try{localStorage.takokoMap3=JSON.stringify({x:me.x,y:me.y,t:played})}catch(e){}}
@@ -82,7 +81,7 @@ function draw(){
  for(const l of MOVERS)if(near(l.px-l.rad,l.py-l.rad,l.rad*2,l.rad*2)){const a=me.m[l.mv*2];if(l.kind==='wheel'){rope(l.px-70,-l.py-425,l.px,-l.py);rope(l.px+70,-l.py-430,l.px,-l.py)}X.save();X.translate(l.px,-l.py);X.rotate(-a);if(l.kind==='rope')rope(0,l.py>1200?-24:0,0,l.len+5,l.py>1200);X.drawImage(I[l.art],-l.w/2,-l.top,l.w,l.h);X.restore()}
  const dx=me.hx-me.x,dy=me.hy-me.y-SH;X.save();X.translate(me.x,-(me.y+SH)+0);drawTakoko(X,I,Math.atan2(-dy,dx),cl(Math.hypot(dx,dy),DMIN-6,DMAX+10),sway,sq);X.restore();X.restore()
  if(alt>2250){X.fillStyle='#fff';X.globalAlpha=cl((alt-2250)/400,0,.8);for(let j=1;j<54;j++){X.beginPath();X.arc((j*83.17+Math.sin(j+T)*10)%W,(j*73.9+T*(12+j%17)+cam.y*S*.5)%H,1+j%3*.55,0,7);X.fill()}X.globalAlpha=1}
- $('m').textContent=meters(me.y)+'m';$('area').textContent=ZONES[zoneAt(me.y)]
+ $('area').textContent=ZONES[zoneAt(me.y)]
 }
 const ALL=[];for(let j=1;j>=-8;j--)for(let i=-1;i<=4;i++)ALL.push([i,j])
 Promise.all(NAMES.map(k=>new Promise((ok,no)=>{const m=I[k]=new Image;m.onload=()=>(m.decode?m.decode().catch(()=>{}):Promise.resolve()).then(ok);m.onerror=()=>no(k);m.src='img/'+k+'.webp'}))).then(async()=>{
